@@ -1,4 +1,4 @@
-# Clipboard Manager – Walkthrough
+# Ubuntu Clipboard Manager
 
 ### A fully-featured Electron.js desktop clipboard manager for Ubuntu with a premium dark glassmorphism UI.
 
