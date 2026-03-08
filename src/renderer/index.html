@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; script-src 'self';" />
+  <title>Clipboard Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Custom Title Bar -->
+  <div class="titlebar" id="titlebar">
+    <div class="titlebar-left">
+      <div class="app-icon">📋</div>
+      <span class="app-title">Clipboard Manager</span>
+    </div>
+    <div class="titlebar-right">
+      <button class="titlebar-btn" id="btn-minimize" title="Minimize">&#8722;</button>
+      <button class="titlebar-btn" id="btn-maximize" title="Maximize">&#9633;</button>
+      <button class="titlebar-btn close" id="btn-close" title="Close">&#215;</button>
+    </div>
+  </div>
+
+  <!-- App Layout -->
+  <div class="app-layout">
+
+    <!-- Sidebar: Tabs -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <span class="sidebar-label">TABS</span>
+        <button class="btn-icon" id="btn-add-tab" title="New Tab">+</button>
+      </div>
+
+      <nav class="tab-list" id="tab-list">
+        <!-- Tabs rendered by JS -->
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="sidebar-footer-btn" id="btn-settings" title="Settings">
+          <span>⚙️</span> Settings
+        </button>
+        <button class="sidebar-footer-btn danger" id="btn-clear-all" title="Clear All History">
+          <span>🗑️</span> Clear All
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content" id="main-content">
+      <!-- Search -->
+      <div class="search-bar-wrap">
+        <div class="search-bar">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="search-input" placeholder="Search clipboard history…" autocomplete="off" spellcheck="false" />
+          <button class="search-clear" id="btn-search-clear" title="Clear search">✕</button>
+        </div>
+        <div class="item-count" id="item-count">0 items</div>
+      </div>
+
+      <!-- Items Grid -->
+      <div class="items-container" id="items-container">
+        <div class="empty-state" id="empty-state">
+          <div class="empty-icon">📋</div>
+          <h3>No clipboard items yet</h3>
+          <p>Copy something and it will appear here automatically.</p>
+          <kbd>Ctrl+Shift+V</kbd> to toggle this window
+        </div>
+        <div class="items-grid" id="items-grid">
+          <!-- Items rendered by JS -->
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="modal-settings" hidden>
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Settings</h2>
+        <button class="btn-icon" id="btn-close-settings">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="setting-group">
+          <label class="setting-label">Max History Size</label>
+          <input type="number" id="setting-max-history" min="50" max="5000" class="setting-input" />
+          <span class="setting-hint">Number of clipboard entries to keep</span>
+        </div>
+        <div class="setting-group">
+          <label class="setting-label toggle-label">
+            <span>Filter Duplicates</span>
+            <div class="toggle" id="toggle-duplicates">
+              <input type="checkbox" id="setting-filter-duplicates" />
+              <span class="toggle-slider"></span>
+            </div>
+          </label>
+          <span class="setting-hint">Move duplicate entries to the top instead of adding new ones</span>
+        </div>
+        <div class="setting-group">
+          <label class="setting-label">Polling Interval (ms)</label>
+          <input type="number" id="setting-polling-interval" min="200" max="5000" step="100" class="setting-input" />
+          <span class="setting-hint">How often to check clipboard for changes</span>
+        </div>
+        <div class="setting-group shortcut-info">
+          <label class="setting-label">Global Shortcut</label>
+          <div class="shortcut-badge"><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>V</kbd></div>
+          <span class="setting-hint">Toggle this window from anywhere</span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="btn-cancel-settings">Cancel</button>
+        <button class="btn-primary" id="btn-save-settings">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Tab Modal -->
+  <div class="modal-backdrop" id="modal-add-tab" hidden>
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2 id="modal-tab-title">New Tab</h2>
+        <button class="btn-icon" id="btn-close-add-tab">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="setting-group">
+          <label class="setting-label">Tab Name</label>
+          <input type="text" id="input-tab-name" class="setting-input" placeholder="e.g. Work, Personal…" maxlength="24" />
+        </div>
+        <div class="setting-group">
+          <label class="setting-label">Icon (emoji)</label>
+          <div class="emoji-grid" id="emoji-grid">
+            <span class="emoji-opt" data-emoji="📌">📌</span>
+            <span class="emoji-opt" data-emoji="💼">💼</span>
+            <span class="emoji-opt" data-emoji="🏠">🏠</span>
+            <span class="emoji-opt" data-emoji="⭐">⭐</span>
+            <span class="emoji-opt" data-emoji="🔖">🔖</span>
+            <span class="emoji-opt" data-emoji="💡">💡</span>
+            <span class="emoji-opt" data-emoji="🎨">🎨</span>
+            <span class="emoji-opt" data-emoji="🔥">🔥</span>
+            <span class="emoji-opt" data-emoji="🚀">🚀</span>
+            <span class="emoji-opt" data-emoji="🎯">🎯</span>
+            <span class="emoji-opt" data-emoji="📊">📊</span>
+            <span class="emoji-opt" data-emoji="🔐">🔐</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary btn-delete-tab" id="btn-delete-tab" hidden>Delete Tab</button>
+        <div class="modal-footer-right">
+          <button class="btn-secondary" id="btn-cancel-add-tab">Cancel</button>
+          <button class="btn-primary" id="btn-confirm-add-tab">Create Tab</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

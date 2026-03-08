@@ -1,0 +1,40 @@
+{
+  "name": "clipboard-manager",
+  "version": "1.0.0",
+  "description": "A beautiful clipboard manager desktop app for Ubuntu",
+  "homepage": "https://github.com/maulanarachmat/clipboard-manager",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron . --no-sandbox --disable-features=VizDisplayCompositor",
+    "build": "electron-builder --linux"
+  },
+  "author": {
+    "name": "Rachmat Maulana Saleh",
+    "email": "maulana.rachmat@gmail.com"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "electron-store": "^8.1.0"
+  },
+  "devDependencies": {
+    "electron": "^29.0.0",
+    "electron-builder": "^24.9.1"
+  },
+  "build": {
+    "appId": "com.maulanarachmat.clipboard",
+    "productName": "Clipboard Manager",
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Utility",
+      "icon": "assets/tray-icon.png",
+      "maintainer": "Maulana Rachmat <maulana.rachmat@gmail.com>"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*"
+    ]
+  }
+}
